@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Division 2 — Build Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f6f4;
+  --surface: #ffffff;
+  --surface2: #f2f1ef;
+  --border: #e4e2de;
+  --border2: #d0cdc8;
+  --text: #1a1917;
+  --text2: #6b6760;
+  --text3: #a09c97;
+  --accent: #c84b1e;
+  --accent-light: #fdf0ec;
+  --accent-mid: #f0c4b4;
+  --blue: #1e6bc8;
+  --blue-light: #ecf2fd;
+  --green: #1e7c46;
+  --green-light: #ecf7f1;
+  --yellow: #a07010;
+  --yellow-light: #fdf6e3;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.header-left { display: flex; align-items: center; gap: 10px; }
+.logo-mark {
+  width: 32px; height: 32px;
+  background: var(--text);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-mark svg { width: 18px; height: 18px; }
+.app-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+.app-sub {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+}
+.header-actions { display: flex; gap: 8px; }
+.btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text2);
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--surface2); color: var(--text); }
+.btn-accent {
+  background: var(--text);
+  color: #fff;
+  border-color: var(--text);
+}
+.btn-accent:hover { background: #333; }
+
+/* BUILD META BAR */
+.meta-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.build-name {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 5px 8px;
+  outline: none;
+  min-width: 200px;
+  transition: border .15s;
+}
+.build-name:hover { border-color: var(--border); }
+.build-name:focus { border-color: var(--border2); background: var(--surface2); }
+.build-name::placeholder { color: var(--text3); }
+.tag-group { display: flex; gap: 4px; margin-left: auto; }
+.tag-btn {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.tag-btn.active {
+  background: var(--text);
+  color: #fff;
+  border-color: var(--text);
+}
+.tag-btn:hover:not(.active) { border-color: var(--border2); color: var(--text); }
+
+/* LAYOUT */
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 16px;
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 16px;
+}
+@media (max-width: 768px) {
+  .page { grid-template-columns: 1fr; }
+  .header-actions .btn:not(.btn-accent) { display: none; }
+}
+
+/* SECTIONS */
+.section { margin-bottom: 16px; }
+.section-title {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 10px;
+}
+
+/* GEAR GRID */
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+@media (max-width: 480px) { .gear-grid { grid-template-columns: 1fr; } }
+
+.slot-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  cursor: pointer;
+  transition: all .15s;
+  position: relative;
+  min-height: 78px;
+}
+.slot-card:hover { border-color: var(--border2); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.slot-card.filled { border-color: var(--border2); }
+.slot-card.filled:hover { border-color: var(--accent); }
+
+.slot-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.slot-emoji {
+  width: 30px; height: 30px;
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.slot-meta {}
+.slot-type {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text3);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.slot-item-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+.slot-empty-name { color: var(--text3); font-weight: 400; }
+
+.slot-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.tag {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.tag-red { background: var(--accent-light); color: var(--accent); }
+.tag-blue { background: var(--blue-light); color: var(--blue); }
+.tag-green { background: var(--green-light); color: var(--green); }
+.tag-yellow { background: var(--yellow-light); color: var(--yellow); }
+.tag-gray { background: var(--surface2); color: var(--text2); }
+
+.slot-brand { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+
+.clear-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface2);
+  color: var(--text3);
+  font-size: 11px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.slot-card:hover .clear-btn { opacity: 1; }
+.clear-btn:hover { background: #fde8e8; color: var(--accent); }
+
+/* WEAPONS */
+.weapons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+@media (max-width: 480px) { .weapons-grid { grid-template-columns: 1fr; } }
+
+.weapon-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  cursor: pointer;
+  transition: all .15s;
+  position: relative;
+}
+.weapon-card:hover { border-color: var(--border2); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.weapon-card.filled { border-color: var(--border2); }
+.weapon-label {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text3);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.weapon-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+.weapon-empty { color: var(--text3); font-weight: 400; }
+.weapon-cat { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+
+/* SKILLS */
+.skills-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.skill-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  cursor: pointer;
+  transition: all .15s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+.skill-card:hover { border-color: var(--border2); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.skill-card.filled { border-color: var(--green-light); }
+.skill-emoji {
+  width: 36px; height: 36px;
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.skill-label { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; }
+.skill-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.skill-empty { color: var(--text3); font-weight: 400; }
+.skill-variant { font-size: 11px; color: var(--green); }
+
+/* SPEC */
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+@media (max-width: 480px) { .spec-grid { grid-template-columns: repeat(3, 1fr); } }
+
+.spec-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all .15s;
+}
+.spec-card:hover { border-color: var(--border2); }
+.spec-card.active {
+  border-color: var(--text);
+  background: var(--text);
+}
+.spec-card.active .spec-card-name { color: #fff; }
+.spec-card-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+.spec-card-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+}
+
+/* RIGHT SIDEBAR */
+.sidebar {}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.core-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.core-item {
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 8px 6px;
+  text-align: center;
+}
+.core-val {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  font-family: 'DM Mono', monospace;
+}
+.core-val.red { color: var(--accent); }
+.core-val.yellow { color: var(--yellow); }
+.core-val.blue { color: var(--blue); }
+.core-lbl { font-size: 9px; color: var(--text3); margin-top: 2px; font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .5px; }
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.stat-lbl { font-size: 12px; color: var(--text2); }
+.stat-val { font-size: 12px; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--text); }
+.stat-bar-wrap { height: 3px; background: var(--surface2); border-radius: 2px; margin-top: 2px; }
+.stat-bar-inner { height: 100%; border-radius: 2px; background: var(--accent); transition: width .4s; }
+.stat-bar-inner.blue { background: var(--blue); }
+.stat-bar-inner.green { background: var(--green); }
+
+/* BRAND TRACKER */
+.brand-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.brand-name { font-size: 12px; color: var(--text); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px; }
+.brand-pips { display: flex; gap: 3px; flex-shrink: 0; }
+.pip { width: 8px; height: 8px; border-radius: 2px; border: 1px solid var(--border2); background: transparent; }
+.pip.on { background: var(--accent); border-color: var(--accent); }
+
+/* TALENTS */
+.talent-item {
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.talent-name { font-size: 12px; font-weight: 500; color: var(--blue); }
+.talent-source { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+/* NOTES */
+.notes-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  padding: 8px 10px;
+  resize: vertical;
+  min-height: 68px;
+  outline: none;
+  transition: border .15s;
+  margin-top: 8px;
+}
+.notes-input:focus { border-color: var(--border2); }
+.notes-input::placeholder { color: var(--text3); }
+
+/* EMPTY STATE */
+.empty-state {
+  font-size: 12px;
+  color: var(--text3);
+  font-style: italic;
+  padding: 6px 0;
+}
+
+/* SUMMARY ROW */
+.summary-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+.s-chip {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+
+/* MODAL */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(20,18,16,0.55);
+  z-index: 100;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+.overlay.open { display: flex; }
+@media (min-width: 600px) {
+  .overlay { align-items: center; padding: 20px; }
+}
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius) var(--radius) 0 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+@media (min-width: 600px) {
+  .modal { border-radius: var(--radius); }
+}
+.modal-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.modal-x {
+  width: 28px; height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-x:hover { background: var(--surface2); }
+.modal-search-wrap { padding: 10px 16px; border-bottom: 1px solid var(--border); }
+.modal-search {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+}
+.modal-search:focus { border-color: var(--border2); }
+.modal-search::placeholder { color: var(--text3); }
+.modal-list { overflow-y: auto; flex: 1; padding: 8px 12px 16px; }
+.modal-cat-label {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 10px 4px 4px;
+}
+.modal-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background .12s;
+}
+.modal-item:hover { background: var(--surface2); }
+.modal-item-icon { font-size: 16px; flex-shrink: 0; }
+.modal-item-name { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; }
+.modal-item-sub { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.modal-item-tag {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 20px;
+  border-radius: 999px;
+  z-index: 200;
+  opacity: 0;
+  transition: all .25s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-mark">
+      <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="9,1 17,5 17,13 9,17 1,13 1,5" stroke="white" stroke-width="1.4" fill="none"/>
+        <circle cx="9" cy="9" r="2.5" fill="white"/>
+      </svg>
+    </div>
+    <div>
+      <div class="app-title">Build Planner</div>
+      <div class="app-sub">THE DIVISION 2</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn" onclick="clearAll()">Clear</button>
+    <button class="btn btn-accent" onclick="shareBuild()">Share Build</button>
+  </div>
+</header>
+
+<!-- META BAR -->
+<div class="meta-bar">
+  <input class="build-name" id="buildName" placeholder="Name your build..." maxlength="40">
+  <div class="tag-group">
+    <button class="tag-btn active" onclick="setMode(this,'pve')">PvE</button>
+    <button class="tag-btn" onclick="setMode(this,'pvp')">PvP</button>
+    <button class="tag-btn" onclick="setMode(this,'raid')">Raid</button>
+    <button class="tag-btn" onclick="setMode(this,'solo')">Solo</button>
+  </div>
+</div>
+
+<!-- PAGE -->
+<div class="page">
+
+  <!-- MAIN COLUMN -->
+  <div class="main-col">
+
+    <!-- GEAR -->
+    <div class="section">
+      <div class="section-title">Armor</div>
+      <div class="gear-grid" id="gearGrid"></div>
+    </div>
+
+    <!-- WEAPONS -->
+    <div class="section">
+      <div class="section-title">Weapons</div>
+      <div class="weapons-grid" id="weaponsGrid"></div>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="section">
+      <div class="section-title">Skills</div>
+      <div class="skills-grid" id="skillsGrid"></div>
+    </div>
+
+    <!-- SPECIALIZATION -->
+    <div class="section">
+      <div class="section-title">Specialization</div>
+      <div class="spec-grid" id="specGrid"></div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- STATS -->
+    <div class="stat-card">
+      <div class="section-title" style="margin-bottom:10px">Stats</div>
+      <div class="core-row">
+        <div class="core-item">
+          <div class="core-val red" id="cRed">0</div>
+          <div class="core-lbl">Offense</div>
+        </div>
+        <div class="core-item">
+          <div class="core-val yellow" id="cYellow">0</div>
+          <div class="core-lbl">Utility</div>
+        </div>
+        <div class="core-item">
+          <div class="core-val blue" id="cBlue">0</div>
+          <div class="core-lbl">Defense</div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <span class="stat-lbl">Weapon Dmg</span>
+        <span class="stat-val" id="svDmg">—</span>
+      </div>
+      <div class="stat-bar-wrap"><div class="stat-bar-inner" id="sbDmg" style="width:0%"></div></div>
+      <div class="stat-row">
+        <span class="stat-lbl">Total Armor</span>
+        <span class="stat-val" id="svArmor">—</span>
+      </div>
+      <div class="stat-bar-wrap"><div class="stat-bar-inner blue" id="sbArmor" style="width:0%"></div></div>
+      <div class="stat-row">
+        <span class="stat-lbl">Skill Dmg</span>
+        <span class="stat-val" id="svSkill">—</span>
+      </div>
+      <div class="stat-bar-wrap"><div class="stat-bar-inner green" id="sbSkill" style="width:0%"></div></div>
+      <div class="stat-row">
+        <span class="stat-lbl">Crit Chance</span>
+        <span class="stat-val" id="svCrit">—</span>
+      </div>
+      <div class="stat-bar-wrap"><div class="stat-bar-inner" id="sbCrit" style="width:0%"></div></div>
+      <div class="stat-row">
+        <span class="stat-lbl">Crit Damage</span>
+        <span class="stat-val" id="svCritD">—</span>
+      </div>
+      <div class="stat-bar-wrap"><div class="stat-bar-inner" id="sbCritD" style="width:0%"></div></div>
+    </div>
+
+    <!-- BRAND BONUSES -->
+    <div class="stat-card">
+      <div class="section-title" style="margin-bottom:6px">Brand Bonuses</div>
+      <div id="brandList"><div class="empty-state">Equip gear to see bonuses</div></div>
+    </div>
+
+    <!-- ACTIVE TALENTS -->
+    <div class="stat-card">
+      <div class="section-title" style="margin-bottom:6px">Active Talents</div>
+      <div id="talentList"><div class="empty-state">No talents equipped</div></div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="stat-card">
+      <div class="section-title" style="margin-bottom:2px">Summary</div>
+      <div class="summary-chips" id="summaryChips">
+        <span class="s-chip">Gear 0/6</span>
+        <span class="s-chip">Weapons 0/3</span>
+        <span class="s-chip">Skills 0/2</span>
+        <span class="s-chip">No spec</span>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="stat-card">
+      <div class="section-title">Notes</div>
+      <textarea class="notes-input" id="buildNotes" placeholder="Strategy notes, swap options, tips..."></textarea>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeOverlay(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Select Item</div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-search-wrap">
+      <input class="modal-search" id="modalSearch" placeholder="Search..." oninput="filterItems()">
+    </div>
+    <div class="modal-list" id="modalList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────
+const BRANDS = [
+  'Airaldi Holdings','Alps Summit','Badger Tuff','Ceska Vyroba',
+  'China Light Ind.','Douglas & Harding','Fenris Group','Gila Guard',
+  'Gruppo Sombra','Hana-U Corp','Hardened Acclivity','Hive Industries',
+  'Overlord Arms','Providence Defense','Richter & Kaiser','Sokolov Concern',
+  'Wyvern Wear','Yaahl Gear','Zenitco','True Patriot'
+];
+
+const GEAR_SETS = [
+  'Heartbreaker','Striker','Ongoing Directive','Negotiator\'s Dilemma',
+  'Foundry Bulwark','Future Initiative','Hard Wired','Aces & Eights',
+  'Eclipse Protocol','Hunter\'s Fury','Rigger','System Corruption',
+  'The Cavalcade','Empress International'
+];
+
+const EXOTICS_MAP = {
+  mask: ['Imperial Dynasty', 'Coyote\'s Mask'],
+  chest: ['Tardigrade Armor System'],
+  backpack: ['Memento'],
+  holster: ['Waveform'],
+  gloves: ['BTSU Datagloves'],
+  kneepads: ['Ninjabike Kneepads'],
+};
+
+const GEAR_TALENTS = [
+  'Obliterate','Glass Cannon','Kinetic Momentum','Strained','Vanguard',
+  'Resourceful','Tech Support','Vile','Vindictive','Clutch','Energize',
+  'Perfect Glass Cannon','Wicked','Unbreakable','Creeping Death'
+];
+
+const WEAPON_TALENTS = [
+  'Reformation','Flatline','Determined','Ignited','Lucky Shot',
+  'Perpetuation','Surge','Headhunter','Close & Personal','Compensated',
+  'Fast Hands','First Blood','Perfectly Determined','Strained'
+];
+
+const SLOTS = [
+  { id:'mask',      label:'Mask',      icon:'🎭' },
+  { id:'chest',     label:'Chest',     icon:'🦺' },
+  { id:'backpack',  label:'Backpack',  icon:'🎒' },
+  { id:'gloves',    label:'Gloves',    icon:'🧤' },
+  { id:'holster',   label:'Holster',   icon:'🔫' },
+  { id:'kneepads',  label:'Kneepads',  icon:'🛡️' },
+];
+
+const WEAPONS_DEF = [
+  { id:'primary',   label:'Primary',   icon:'🔫' },
+  { id:'secondary', label:'Secondary', icon:'🔫' },
+  { id:'sidearm',   label:'Sidearm',   icon:'🔫' },
+];
+
+const SKILLS = [
+  { id:'drone',      name:'Drone',         icon:'🤖', variants:['Striker','Bombardier','Defender','Fixer','Tactician'] },
+  { id:'turret',     name:'Turret',        icon:'🏗️', variants:['Assault','Artillery','Incinerator','Sniper','Shock'] },
+  { id:'hive',       name:'Hive',          icon:'🐝', variants:['Stinger','Restorer','Booster','Reviver','Artificer','Banshee'] },
+  { id:'chem',       name:'Chem Launcher', icon:'🧪', variants:['Oxidizer','Firestarter','Riot Foam','Reinforcer','Heal'] },
+  { id:'seeker',     name:'Seeker Mine',   icon:'💣', variants:['Cluster','Airburst','Explosive','Mender','Flashbang'] },
+  { id:'shield',     name:'Shield',        icon:'🛡️', variants:['Deflector','Crusader','Bulwark','Intervention'] },
+  { id:'pulse',      name:'Pulse',         icon:'📡', variants:['Jammer','Reviver','Scanner','Tactical'] },
+  { id:'decoy',      name:'Decoy',         icon:'🪆', variants:['Holographic'] },
+];
+
+const WEAPON_LIST = [
+  { name:'Capacitor',           cat:'Assault Rifle',   talent:'Capacitor',      exotic:true },
+  { name:'Eagle Bearer',        cat:'Assault Rifle',   talent:"Eagle's Strike",  exotic:true },
+  { name:'Chameleon',           cat:'Assault Rifle',   talent:'Adaptive Instincts', exotic:true },
+  { name:'Big Horn',            cat:'Assault Rifle',   talent:'Horn of Plenty', exotic:true },
+  { name:'CTAR-21',             cat:'Assault Rifle',   talent:'Surge' },
+  { name:'Police M4',           cat:'Assault Rifle',   talent:'Reformation' },
+  { name:'ACR-E',               cat:'Assault Rifle',   talent:'Determined' },
+  { name:'FAMAS 2010',          cat:'Assault Rifle',   talent:'Strained' },
+  { name:'Pestilence',          cat:'LMG',             talent:'Plague of Outcasts', exotic:true },
+  { name:'Bullet King',         cat:'LMG',             talent:'Bullet Hell',    exotic:true },
+  { name:'M249 B',              cat:'LMG',             talent:'Strained' },
+  { name:'Infantry MG5',        cat:'LMG',             talent:'Flatline' },
+  { name:'Nemesis',             cat:'Marksman Rifle',  talent:'Nemesis',        exotic:true },
+  { name:'The Mantis',          cat:'Marksman Rifle',  talent:'Eradicate',      exotic:true },
+  { name:'M700 Carbon',         cat:'Marksman Rifle',  talent:'First Blood' },
+  { name:'Paratrooper SVD',     cat:'Marksman Rifle',  talent:'Perpetuation' },
+  { name:'Lullaby',             cat:'Shotgun',         talent:'Good Night',     exotic:true },
+  { name:'Scorpio',             cat:'Shotgun',         talent:'Scorpio',        exotic:true },
+  { name:'SPAS-12',             cat:'Shotgun',         talent:'Flatline' },
+  { name:'Double Barrel Rifle', cat:'Shotgun',         talent:'Ignited' },
+  { name:'Dark Winter',         cat:'SMG',             talent:'Dark Winter',    exotic:true },
+  { name:'Vector SBR .45',      cat:'SMG',             talent:'Compensated' },
+  { name:'MP5 ST',              cat:'SMG',             talent:'Determined' },
+  { name:'Liberty',             cat:'Pistol',          talent:'Independence',   exotic:true },
+  { name:'Orbit',               cat:'Pistol',          talent:'Bullet Hell',    exotic:true },
+  { name:'D50',                 cat:'Pistol',          talent:'Spike' },
+  { name:'PF45',                cat:'Pistol',          talent:'Lucky Shot' },
+];
+
+const SPECS = [
+  { id:'demolitionist', name:'Demo',    icon:'💥', full:'Demolitionist' },
+  { id:'survivalist',   name:'Surv.',   icon:'🪓', full:'Survivalist' },
+  { id:'sharpshooter',  name:'Sharp.',  icon:'🎯', full:'Sharpshooter' },
+  { id:'technician',    name:'Tech.',   icon:'⚡', full:'Technician' },
+  { id:'firewall',      name:'FWall',   icon:'🔥', full:'Firewall' },
+  { id:'gunner',        name:'Gunner',  icon:'🔫', full:'Gunner' },
+];
+
+function rand(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+// Build gear item database
+const GEAR_DB = {};
+SLOTS.forEach(slot => {
+  GEAR_DB[slot.id] = { brands:[], sets:[], exotics:[] };
+  const cores = ['red','yellow','blue'];
+  const coreLabels = { red:'Weapon Dmg', yellow:'Skill Tier', blue:'Armor' };
+  BRANDS.forEach(b => {
+    const core = rand(cores);
+    GEAR_DB[slot.id].brands.push({ name: b+' '+slot.label, brand:b, talent:rand(GEAR_TALENTS), core, coreLabel:coreLabels[core] });
+  });
+  GEAR_SETS.forEach(gs => {
+    GEAR_DB[slot.id].sets.push({ name: gs+' '+slot.label, brand:gs, talent:rand(GEAR_TALENTS), core:'yellow', coreLabel:'Skill Tier' });
+  });
+  (EXOTICS_MAP[slot.id]||[]).forEach(e => {
+    GEAR_DB[slot.id].exotics.push({ name:e, brand:'Exotic', talent:'Exotic Talent', core:'red', coreLabel:'Weapon Dmg' });
+  });
+});
+
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+const S = {
+  gear: Object.fromEntries(SLOTS.map(s=>[s.id,null])),
+  weapons: Object.fromEntries(WEAPONS_DEF.map(w=>[w.id,null])),
+  skills: { skill1:null, skill2:null },
+  spec: null,
+  mode: 'pve',
+};
+
+let currentModal = null;
+let currentModalData = [];
+
+// ─────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────
+function renderAll() {
+  renderGear(); renderWeapons(); renderSkills(); renderSpecs(); updateStats();
+}
+
+function renderGear() {
+  document.getElementById('gearGrid').innerHTML = SLOTS.map(slot => {
+    const item = S.gear[slot.id];
+    const tagClass = item ? (item.core==='red'?'tag-red':item.core==='yellow'?'tag-yellow':'tag-blue') : '';
+    return `<div class="slot-card ${item?'filled':''}" onclick="openModal('gear','${slot.id}')">
+      ${item?`<button class="clear-btn" onclick="clearItem(event,'gear','${slot.id}')">✕</button>`:''}
+      <div class="slot-top">
+        <div class="slot-emoji">${slot.icon}</div>
+        <div class="slot-meta">
+          <div class="slot-type">${slot.label}</div>
+          <div class="slot-item-name ${item?'':'slot-empty-name'}">${item?item.name:'Empty'}</div>
+        </div>
+      </div>
+      ${item?`
+        <div class="slot-brand">${item.brand}</div>
+        <div class="slot-tags">
+          <span class="tag ${tagClass}">${item.coreLabel}</span>
+          <span class="tag tag-gray">${item.talent}</span>
+        </div>
+      `:'<div style="font-size:11px;color:var(--text3);margin-top:2px">Tap to select gear</div>'}
+    </div>`;
+  }).join('');
+}
+
+function renderWeapons() {
+  document.getElementById('weaponsGrid').innerHTML = WEAPONS_DEF.map(wd => {
+    const w = S.weapons[wd.id];
+    return `<div class="weapon-card ${w?'filled':''}" onclick="openModal('weapon','${wd.id}')">
+      ${w?`<button class="clear-btn" onclick="clearItem(event,'weapon','${wd.id}')">✕</button>`:''}
+      <div class="weapon-label">${wd.label}</div>
+      <div class="weapon-name ${w?'':'weapon-empty'}">${w?w.name:'— Empty —'}</div>
+      ${w?`
+        <div class="weapon-cat">${w.cat}</div>
+        <div class="slot-tags">
+          ${w.exotic?'<span class="tag tag-yellow">Exotic</span>':''}
+          <span class="tag tag-blue">${w.talent}</span>
+        </div>
+      `:'<div style="font-size:11px;color:var(--text3);margin-top:4px">Tap to select</div>'}
+    </div>`;
+  }).join('');
+}
+
+function renderSkills() {
+  const skillSlots = [{id:'skill1',label:'Skill 1'},{id:'skill2',label:'Skill 2'}];
+  document.getElementById('skillsGrid').innerHTML = skillSlots.map(ss => {
+    const sk = S.skills[ss.id];
+    const def = sk ? SKILLS.find(s=>s.id===sk.skillId) : null;
+    return `<div class="skill-card ${sk?'filled':''}" onclick="openModal('skill','${ss.id}')">
+      <div class="skill-emoji">${def?def.icon:'+'}</div>
+      <div>
+        <div class="skill-label">${ss.label}</div>
+        <div class="skill-name ${sk?'':'skill-empty'}">${sk?sk.variant:'Select Skill'}</div>
+        ${sk?`<div class="skill-variant">${def?def.name:''}</div>`:''}
+      </div>
+      ${sk?`<button class="clear-btn" style="position:relative;opacity:1;margin-left:auto;flex-shrink:0" onclick="clearItem(event,'skill','${ss.id}')">✕</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderSpecs() {
+  document.getElementById('specGrid').innerHTML = SPECS.map(sp => `
+    <div class="spec-card ${S.spec===sp.id?'active':''}" onclick="toggleSpec('${sp.id}')">
+      <span class="spec-card-icon">${sp.icon}</span>
+      <div class="spec-card-name">${sp.name}</div>
+    </div>
+  `).join('');
+}
+
+// ─────────────────────────────────────────
+// STATS
+// ─────────────────────────────────────────
+function updateStats() {
+  let red=0,yellow=0,blue=0;
+  Object.values(S.gear).forEach(g => {
+    if (!g) return;
+    if (g.core==='red') red++;
+    else if (g.core==='yellow') yellow++;
+    else blue++;
+  });
+
+  document.getElementById('cRed').textContent = red;
+  document.getElementById('cYellow').textContent = yellow;
+  document.getElementById('cBlue').textContent = blue;
+
+  const total = red+yellow+blue;
+  const dmgPct  = total ? Math.min(100, red*15+yellow*4) : 0;
+  const armorPct= total ? Math.min(100, blue*18+red*2) : 0;
+  const skillPct= total ? Math.min(100, yellow*17) : 0;
+  const critPct = total ? Math.min(60, red*9+yellow*2) : 0;
+  const critdPct= total ? Math.min(100, red*16) : 0;
+
+  const set = (id, val, pct, suffix='%') => {
+    document.getElementById('sv'+id).textContent = val>0 ? (suffix==='k' ? Math.round(val)+'k' : '+'+val+suffix) : '—';
+    document.getElementById('sb'+id).style.width = pct+'%';
+  };
+  set('Dmg',   dmgPct,               dmgPct);
+  set('Armor', armorPct>0?Math.round(armorPct*48):0, armorPct, 'k');
+  set('Skill', skillPct,             skillPct);
+  set('Crit',  critPct,              critPct/60*100);
+  set('CritD', critdPct,             critdPct);
+
+  updateBrands(); updateTalents(); updateSummary();
+}
+
+function updateBrands() {
+  const counts = {};
+  Object.values(S.gear).forEach(g => {
+    if (!g) return;
+    counts[g.brand] = (counts[g.brand]||0)+1;
+  });
+  const el = document.getElementById('brandList');
+  const entries = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  if (!entries.length) { el.innerHTML = '<div class="empty-state">Equip gear to see bonuses</div>'; return; }
+  el.innerHTML = entries.map(([b,c]) => `
+    <div class="brand-item">
+      <span class="brand-name">${b}</span>
+      <div class="brand-pips">
+        ${[0,1,2].map(i=>`<div class="pip ${i<c?'on':''}"></div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateTalents() {
+  const talents = [];
+  Object.values(S.gear).forEach(g => { if (g) talents.push({name:g.talent, source:g.name}); });
+  Object.values(S.weapons).forEach(w => { if (w) talents.push({name:w.talent, source:w.name}); });
+  const el = document.getElementById('talentList');
+  if (!talents.length) { el.innerHTML = '<div class="empty-state">No talents equipped</div>'; return; }
+  el.innerHTML = talents.map(t => `
+    <div class="talent-item">
+      <div class="talent-name">${t.name}</div>
+      <div class="talent-source">${t.source.length>30?t.source.slice(0,28)+'…':t.source}</div>
+    </div>
+  `).join('');
+}
+
+function updateSummary() {
+  const g = Object.values(S.gear).filter(Boolean).length;
+  const w = Object.values(S.weapons).filter(Boolean).length;
+  const sk = Object.values(S.skills).filter(Boolean).length;
+  const sp = S.spec ? SPECS.find(s=>s.id===S.spec)?.full : 'No spec';
+  document.getElementById('summaryChips').innerHTML = [
+    `<span class="s-chip">Gear ${g}/6</span>`,
+    `<span class="s-chip">Weapons ${w}/3</span>`,
+    `<span class="s-chip">Skills ${sk}/2</span>`,
+    `<span class="s-chip">${sp}</span>`,
+  ].join('');
+}
+
+// ─────────────────────────────────────────
+// MODAL
+// ─────────────────────────────────────────
+function openModal(type, slotId) {
+  currentModal = { type, slotId };
+  document.getElementById('modalSearch').value = '';
+  const slot = SLOTS.find(s=>s.id===slotId);
+  const wd = WEAPONS_DEF.find(w=>w.id===slotId);
+
+  if (type==='gear') {
+    document.getElementById('modalTitle').textContent = 'Select ' + (slot?.label||'');
+    const db = GEAR_DB[slotId];
+    currentModalData = [
+      ...db.exotics.map(i=>({...i,cat:'Exotics'})),
+      ...db.sets.map(i=>({...i,cat:'Gear Sets'})),
+      ...db.brands.map(i=>({...i,cat:'Brand Items'})),
+    ];
+  } else if (type==='weapon') {
+    document.getElementById('modalTitle').textContent = 'Select ' + (wd?.label||'');
+    currentModalData = WEAPON_LIST.map(w=>({...w,cat:w.cat}));
+  } else {
+    document.getElementById('modalTitle').textContent = 'Select Skill';
+    currentModalData = [];
+    SKILLS.forEach(sk => sk.variants.forEach(v => currentModalData.push({
+      name: v+' '+sk.name, sub:sk.name, variant:v, skillId:sk.id, icon:sk.icon, cat:sk.name
+    })));
+  }
+
+  renderModalList('');
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(() => document.getElementById('modalSearch').focus(), 100);
+}
+
+function renderModalList(filter) {
+  const f = filter.toLowerCase();
+  const filtered = currentModalData.filter(i =>
+    !f || i.name.toLowerCase().includes(f) || (i.cat||'').toLowerCase().includes(f)
+  );
+
+  const cats = {};
+  filtered.forEach(item => {
+    const c = item.cat || 'Other';
+    if (!cats[c]) cats[c] = [];
+    cats[c].push(item);
+  });
+
+  const { type, slotId } = currentModal;
+  let html = '';
+  Object.entries(cats).forEach(([cat, items]) => {
+    html += `<div class="modal-cat-label">${cat}</div>`;
+    items.forEach(item => {
+      let tagHtml = '';
+      if (type==='gear') {
+        const tc = item.core==='red'?'tag-red':item.core==='yellow'?'tag-yellow':'tag-blue';
+        tagHtml = `<span class="modal-item-tag ${tc}">${item.coreLabel}</span>`;
+      } else if (type==='weapon') {
+        tagHtml = item.exotic ? `<span class="modal-item-tag tag-yellow">Exotic</span>` : `<span class="modal-item-tag tag-blue">${item.talent}</span>`;
+      }
+      const icon = item.icon || (type==='gear' ? SLOTS.find(s=>s.id===slotId)?.icon : type==='weapon' ? '🔫' : '');
+      const onclick = type==='gear' ? `selectGear('${JSON.stringify(item).replace(/'/g,"&#39;").replace(/"/g,"&quot;")}')` :
+                      type==='weapon' ? `selectWeapon('${item.name.replace(/'/g,"\\'")}')` :
+                      `selectSkill('${slotId}','${item.skillId}','${item.variant.replace(/'/g,"\\'")} ${item.sub.replace(/'/g,"\\'")}')`;
+      html += `<div class="modal-item" onclick="${onclick}">
+        <span class="modal-item-icon">${icon||'⚙️'}</span>
+        <div style="flex:1;min-width:0">
+          <div class="modal-item-name">${item.name}</div>
+          ${item.sub?`<div class="modal-item-sub">${item.sub}</div>`:''}
+          ${type==='gear'&&item.talent?`<div class="modal-item-sub">${item.talent}</div>`:''}
+        </div>
+        ${tagHtml}
+      </div>`;
+    });
+  });
+
+  document.getElementById('modalList').innerHTML = html || '<div class="empty-state" style="padding:16px 4px">No items found</div>';
+}
+
+function filterItems() {
+  renderModalList(document.getElementById('modalSearch').value);
+}
+
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+function closeOverlay(e) { if (e.target===document.getElementById('overlay')) closeModal(); }
+
+// ─────────────────────────────────────────
+// SELECT
+// ─────────────────────────────────────────
+function selectGear(itemJson) {
+  const item = JSON.parse(itemJson.replace(/&quot;/g,'"').replace(/&#39;/g,"'"));
+  S.gear[currentModal.slotId] = item;
+  closeModal(); renderGear(); updateStats();
+}
+
+function selectWeapon(name) {
+  const w = WEAPON_LIST.find(x=>x.name===name);
+  if (w) S.weapons[currentModal.slotId] = w;
+  closeModal(); renderWeapons(); updateStats();
+}
+
+function selectSkill(slotId, skillId, variantFull) {
+  const parts = variantFull.split(' ');
+  const skillName = SKILLS.find(s=>s.id===skillId)?.name||'';
+  const variant = parts.slice(0, parts.length-skillName.split(' ').length).join(' ');
+  S.skills[slotId] = { skillId, variant: variant || variantFull };
+  closeModal(); renderSkills(); updateStats();
+}
+
+function toggleSpec(id) {
+  S.spec = S.spec===id ? null : id;
+  renderSpecs(); updateSummary();
+}
+
+function clearItem(e, type, id) {
+  e.stopPropagation();
+  if (type==='gear') S.gear[id]=null;
+  else if (type==='weapon') S.weapons[id]=null;
+  else S.skills[id]=null;
+  if (type==='gear') { renderGear(); }
+  else if (type==='weapon') { renderWeapons(); }
+  else { renderSkills(); }
+  updateStats();
+}
+
+function clearAll() {
+  SLOTS.forEach(s => S.gear[s.id]=null);
+  WEAPONS_DEF.forEach(w => S.weapons[w.id]=null);
+  S.skills.skill1=null; S.skills.skill2=null;
+  S.spec=null;
+  document.getElementById('buildName').value='';
+  renderAll();
+}
+
+function setMode(btn, mode) {
+  document.querySelectorAll('.tag-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  S.mode=mode;
+}
+
+function shareBuild() {
+  const data = {
+    name: document.getElementById('buildName').value||'Unnamed',
+    mode: S.mode,
+    gear: Object.fromEntries(Object.entries(S.gear).map(([k,v])=>[k,v?.name||null])),
+    weapons: Object.fromEntries(Object.entries(S.weapons).map(([k,v])=>[k,v?.name||null])),
+    skills: Object.fromEntries(Object.entries(S.skills).map(([k,v])=>[k,v?.variant||null])),
+    spec: S.spec,
+  };
+  const url = location.href.split('#')[0]+'#'+btoa(JSON.stringify(data));
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(()=>showToast('Build link copied!'));
+  } else { showToast('Copy this URL to share'); }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+renderAll();
+</script>
+</body>
+</html>
